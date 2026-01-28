@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Frontend folder (if it's separate)
+#Frontend/
+
+# Go build output
+Backend/bin/
+bin/
+
+# Environment variables
+.env
+Frontend/.env
+

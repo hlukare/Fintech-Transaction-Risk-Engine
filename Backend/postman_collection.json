@@ -1,0 +1,580 @@
+{
+	"info": {
+		"_postman_id": "fraud-detection-api-collection",
+		"name": "FinTech Risk Score API",
+		"description": "Complete API collection for Fraud Detection System",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "auth_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "account_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "transaction_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/health",
+					"host": ["{{base_url}}"],
+					"path": ["health"]
+				},
+				"description": "Check API health status"
+			}
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    console.log('Session ID stored for OTP verification');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"hdlukare@gmail.com\",\n    \"password\": \"Harish@123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Login with email and password. Returns session_id for OTP verification."
+					}
+				},
+				{
+					"name": "Verify OTP",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('auth_token', response.header.token);",
+									"    if (response.body.user) {",
+									"        pm.collectionVariables.set('user_id', response.body.user.id);",
+									"    }",
+									"    console.log('Auth token stored');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"hdlukare@gmail.com\",\n    \"otp\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/verify-otp",
+							"host": ["{{base_url}}"],
+							"path": ["verify-otp"]
+						},
+						"description": "Verify OTP code sent to email. Returns JWT token."
+					}
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Create User (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.body.id) {",
+									"        pm.collectionVariables.set('user_id', response.body.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"phone\": \"9876543210\",\n    \"password\": \"SecurePass@123\",\n    \"role\": \"user\",\n    \"device_info\": \"Chrome/Windows\",\n    \"registration_latitude\": 19.0760,\n    \"registration_longitude\": 72.8777\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/users",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users"]
+						},
+						"description": "Create a new user (Admin only)"
+					}
+				},
+				{
+					"name": "Get All Users (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users"]
+						},
+						"description": "Get all users (Admin only)"
+					}
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/{{user_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "{{user_id}}"]
+						},
+						"description": "Get user details by ID"
+					}
+				},
+				{
+					"name": "Get User Accounts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/{{user_id}}/accounts",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "{{user_id}}", "accounts"]
+						},
+						"description": "Get all accounts for a user"
+					}
+				}
+			]
+		},
+		{
+			"name": "Accounts",
+			"item": [
+				{
+					"name": "Create Account",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.body.id) {",
+									"        pm.collectionVariables.set('account_id', response.body.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"user_id\": \"{{user_id}}\",\n    \"account_no\": \"ACC1234567890\",\n    \"account_type\": \"SAVINGS\",\n    \"balance\": 100000,\n    \"currency\": \"INR\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/accounts",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "accounts"]
+						},
+						"description": "Create a new bank account"
+					}
+				},
+				{
+					"name": "Get Account by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/accounts/{{account_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "accounts", "{{account_id}}"]
+						},
+						"description": "Get account details by ID"
+					}
+				},
+				{
+					"name": "Deposit Funds (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"account_number\": \"ACC1234567890\",\n    \"amount\": 50000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/accounts/deposit",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "accounts", "deposit"]
+						},
+						"description": "Deposit funds to an account (Admin only)"
+					}
+				}
+			]
+		},
+		{
+			"name": "Account Requests",
+			"item": [
+				{
+					"name": "Create Account Request",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"requested_account_no\": \"ACC9876543210\",\n    \"account_type\": \"CURRENT\",\n    \"initial_balance\": 50000,\n    \"currency\": \"INR\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/account-requests",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "account-requests"]
+						},
+						"description": "Create a new account request"
+					}
+				},
+				{
+					"name": "Get My Requests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/account-requests/my-requests",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "account-requests", "my-requests"]
+						},
+						"description": "Get account requests for authenticated user"
+					}
+				},
+				{
+					"name": "Get Pending Requests (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/account-requests/pending",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "account-requests", "pending"]
+						},
+						"description": "Get all pending account requests (Admin only)"
+					}
+				},
+				{
+					"name": "Get Request by ID (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/account-requests/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "account-requests", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "request_id_here"
+								}
+							]
+						},
+						"description": "Get specific account request by ID (Admin only)"
+					}
+				},
+				{
+					"name": "Approve Request (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/account-requests/:id/approve",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "account-requests", ":id", "approve"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "request_id_here"
+								}
+							]
+						},
+						"description": "Approve an account request (Admin only)"
+					}
+				},
+				{
+					"name": "Reject Request (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"reason\": \"Insufficient documentation provided\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/account-requests/:id/reject",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "account-requests", ":id", "reject"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "request_id_here"
+								}
+							]
+						},
+						"description": "Reject an account request (Admin only)"
+					}
+				}
+			]
+		},
+		{
+			"name": "Transactions",
+			"item": [
+				{
+					"name": "Create Transaction",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.body.id) {",
+									"        pm.collectionVariables.set('transaction_id', response.body.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"account_id\": \"{{account_id}}\",\n    \"sender_amount\": 5000,\n    \"currency\": \"INR\",\n    \"recipient_account\": \"REC9876543210\",\n    \"idempotency_key\": \"unique-key-12345\",\n    \"device_info\": \"Chrome/Windows\",\n    \"payment_method\": \"UPI\",\n    \"transaction_latitude\": 19.0760,\n    \"transaction_longitude\": 72.8777\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/transactions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "transactions"]
+						},
+						"description": "Create a new transaction with fraud detection"
+					}
+				},
+				{
+					"name": "Get All User Transactions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/transactions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "transactions"]
+						},
+						"description": "Get all transactions for authenticated user"
+					}
+				},
+				{
+					"name": "Get All Transactions (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/transactions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "transactions"]
+						},
+						"description": "Get all transactions in system (Admin only)"
+					}
+				},
+				{
+					"name": "Get Transaction by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/transactions/{{transaction_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "transactions", "{{transaction_id}}"]
+						},
+						"description": "Get transaction details by ID"
+					}
+				},
+				{
+					"name": "Evaluate Transaction",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/transactions/{{transaction_id}}/evaluate",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "transactions", "{{transaction_id}}", "evaluate"]
+						},
+						"description": "Manually trigger fraud evaluation for a transaction"
+					}
+				},
+				{
+					"name": "Approve Transaction",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/transactions/{{transaction_id}}/approve",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "transactions", "{{transaction_id}}", "approve"]
+						},
+						"description": "Approve a flagged transaction"
+					}
+				},
+				{
+					"name": "Get Transaction Audit Trail",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/transactions/{{transaction_id}}/audit",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "transactions", "{{transaction_id}}", "audit"]
+						},
+						"description": "Get audit trail for a transaction"
+					}
+				},
+				{
+					"name": "Verify Transaction (Public)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/verify-transaction?txn=:transaction_id&exp=:expiry_time&sig=:signature",
+							"host": ["{{base_url}}"],
+							"path": ["verify-transaction"],
+							"query": [
+								{
+									"key": "txn",
+									"value": ":transaction_id"
+								},
+								{
+									"key": "exp",
+									"value": ":expiry_time"
+								},
+								{
+									"key": "sig",
+									"value": ":signature"
+								}
+							]
+						},
+						"description": "Verify transaction via email link (No auth required)"
+					}
+				}
+			]
+		}
+	]
+}
